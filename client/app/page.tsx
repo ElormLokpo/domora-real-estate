@@ -163,7 +163,7 @@ export default function Home() {
                 ))}
               </div> */}
 
-              <div className="text-white leading-[20px] tracking-[20px]">
+              <div className="text-white leading-[20px] tracking-[20px] pt-20">
                 DOMORA
               </div>
 
