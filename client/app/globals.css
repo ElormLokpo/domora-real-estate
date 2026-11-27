@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-verified: #1f6b43;
+}
+body {
+  @apply bg-white text-neutral-900 antialiased;
+}
+:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50;
+}
+.btn-o {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-neutral-300 bg-white px-4 py-2.5 h-14 text-sm font-medium hover:bg-neutral-50;
+}
+.inp {
+  @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm;
+}
+.inp {
+  @apply focus:border-black focus:outline-none;
+}
+.chip {
+  @apply inline-flex items-center gap-1 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium hover:bg-neutral-200;
+}
+
+.property-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.property-scrollbar::-webkit-scrollbar {
+  display: none;
+}
