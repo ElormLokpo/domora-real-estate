@@ -15,5 +15,11 @@ export function getDb() {
   return drizzle(globalForDb.pg, { schema, casing: "snake_case" });
 }
 
+export async function closeDb() {
+  if (!globalForDb.pg) return;
+  await globalForDb.pg.end();
+  globalForDb.pg = undefined;
+}
+
 export type Db = ReturnType<typeof getDb>;
 export { schema };

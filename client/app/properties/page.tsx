@@ -308,7 +308,7 @@ function Listings() {
         <Navbar />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="page-enter mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-medium">Properties in Ghana</h1>
@@ -363,7 +363,7 @@ function Listings() {
           >
             {panel}
           </aside>
-          <section>
+          <section data-reveal>
             {isError ? (
               <ErrorState onRetry={() => void refetch()} />
             ) : isLoading || (isPlaceholderData && rows.length === 0) ? (

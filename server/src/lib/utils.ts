@@ -50,6 +50,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
 export type OtpPurpose = "register" | "reset";
 
 const TEN_MINUTES = 600;
+const otpChallenges = new Map<string, { digest: Buffer; expiresAt: number; attempts: number }>();
 
 
 export function generateCode(): string {
@@ -57,17 +58,38 @@ export function generateCode(): string {
 }
 
 
-export async function sendOtp(phone: string, purpose: OtpPurpose) {
-
+export async function sendOtp(phone: string, purpose: OtpPurpose): Promise<string> {
+    if (env.NODE_ENV === "production") {
+        fail(503, "Phone verification delivery is not configured on this server.");
+    }
 
     const code = generateCode();
-
-    console.log(phone, `Your code is ${code}. It expires in 10 minutes.`);
+    const key = `${purpose}:${phone}`;
+    const digest = createHmac("sha256", env.JWT_SECRET).update(`${key}:${code}`).digest();
+    otpChallenges.set(key, {
+        digest,
+        expiresAt: Date.now() + TEN_MINUTES * 1000,
+        attempts: 0,
+    });
+    return code;
 }
 
+export async function checkOtp(phone: string, purpose: OtpPurpose, code: string): Promise<boolean> {
+    const key = `${purpose}:${phone}`;
+    const challenge = otpChallenges.get(key);
+    if (!challenge) return false;
+    if (Date.now() > challenge.expiresAt || challenge.attempts >= 5) {
+        otpChallenges.delete(key);
+        return false;
+    }
 
-export async function checkOtp(phone: string, purpose: OtpPurpose, code: string) {
+    const submitted = createHmac("sha256", env.JWT_SECRET).update(`${key}:${code}`).digest();
+    if (!timingSafeEqual(challenge.digest, submitted)) {
+        challenge.attempts += 1;
+        return false;
+    }
 
+    otpChallenges.delete(key);
     return true;
 }
 

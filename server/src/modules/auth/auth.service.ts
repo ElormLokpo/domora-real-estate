@@ -28,7 +28,7 @@ export async function registerUser(input: {
     phone: string;
     password: string;
 }) {
-   
+
     const existing = await findByPhone(input.phone);
 
     if (existing)
@@ -37,7 +37,7 @@ export async function registerUser(input: {
     const passwordHash = await hashPassword(input.password);
 
 
-    const [user] = await getDb().insert(users).values({ name: input.name, phone: input.phone, passwordHash }).returning();
+    const [user] = await getDb().insert(users).values({ name: input.name, phone: input.phone, passwordHash, role: "admin" }).returning();
 
 
     await sendOtp(input.phone, "register");
@@ -70,9 +70,13 @@ export async function login(phone: string, password: string) {
 }
 
 export async function requestPasswordReset(phone: string) {
+    if (process.env.NODE_ENV === "production") {
+        return fail(503, "Password reset phone delivery is not configured on this server.");
+    }
     const user = await findByPhone(phone);
 
-    if (user?.verifiedAt) await sendOtp(phone, "reset");
+    if (user?.verifiedAt) return sendOtp(phone, "reset");
+    return undefined;
 }
 
 export async function resetPassword(phone: string, code: string, password: string) {

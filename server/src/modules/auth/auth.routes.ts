@@ -21,7 +21,7 @@ async function startSession(
 ) {
     setCookie(c, SESSION_COOKIE, await createSessionToken(user), {
         httpOnly: true,
-        sameSite: "Lax",
+        sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
 
         secure:
             process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
@@ -65,8 +65,8 @@ authRoutes.get("/me", requireUser, async (c) => {
 
 authRoutes.post("/forgot", validateJson(forgotSchema), async (c) => {
 
-    await auth.requestPasswordReset(c.req.valid("json").phone);
-    return c.json({ ok: true });
+    const developmentCode = await auth.requestPasswordReset(c.req.valid("json").phone);
+    return c.json({ ok: true, ...(developmentCode ? { developmentCode } : {}) });
 });
 
 authRoutes.post("/reset", validateJson(resetSchema), async (c) => {

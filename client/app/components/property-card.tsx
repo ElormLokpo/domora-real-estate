@@ -7,7 +7,7 @@ import { useFavorites } from "../hooks/useFavorites";
 export default function PropertyCard({ p }: { p: Property }) {
   const { has, toggle } = useFavorites();
   return (
-    <article>
+    <article data-reveal className="property-card-motion">
       <Link
         href={`/properties/${p.id}`}
         className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-neutral-100"

@@ -39,9 +39,9 @@ export const createApp = () => {
     }
   });
 
-  app.route("/auth", authRoutes)
-  app.route("/api/properties", propertiesRouter);
-  app.route("/api/requests", requestsRouter);
+  app.route("auth", authRoutes)
+  app.route("properties", propertiesRouter);
+  app.route("requests", requestsRouter);
 
   return app;
 };

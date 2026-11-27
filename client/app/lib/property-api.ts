@@ -7,7 +7,7 @@ type PropertyListResponse = ApiResponse<Property[]> & {
 };
 export type CreatePropertyInput = Omit<Property, "id">;
 
-const propertyPath = "/api/properties";
+const propertyPath = "/properties";
 
 export async function listProperties(filters: Filters = {}): Promise<Property[]> {
   const response = await api.get<PropertyListResponse>(propertyPath, {
