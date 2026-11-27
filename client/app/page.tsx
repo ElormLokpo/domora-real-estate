@@ -152,7 +152,7 @@ export default function Home() {
             {/* Hero Copy Block */}
             <div className="mb-6 sm:mb-8 lg:mb-10">
               {/* Category Pills */}
-              <div className="hidden lg:flex flex-wrap gap-2">
+              {/* <div className="hidden lg:flex flex-wrap gap-2">
                 {["House", "Apartment", "Residential"].map((item) => (
                   <span
                     key={item}
@@ -161,6 +161,10 @@ export default function Home() {
                     {item}
                   </span>
                 ))}
+              </div> */}
+
+              <div className="text-white leading-[20px] tracking-[20px]">
+                DOMORA
               </div>
 
               {/* Headline + Right-Aligned Subtext */}
