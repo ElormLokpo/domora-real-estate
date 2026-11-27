@@ -9,7 +9,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:seed": "bun src/db/seed.ts",
-    "db:seed:fresh": "bun src/db/seed.ts --fresh"
+    "db:seed:fresh": "bun src/db/seed.ts --fresh",
+    "admin:create": "bun src/scripts/create-admin.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.1",

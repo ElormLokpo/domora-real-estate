@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Archive, Download, Plus, Search } from "lucide-react";
 import { money } from "../lib/format";
-import { REGIONS } from "../constants";
+import { REGIONS, select, textarea } from "../constants";
 import {
   useCreateProperty,
   useArchiveProperty,
@@ -15,6 +15,7 @@ import { Field } from "../components/field";
 import { propertySchema, type PropertyFormInput, type PropertyFormValues } from "../lib/schemas/property";
 import { useAdminStore } from "../lib/admin-store";
 import { EmptyState, ErrorState } from "../components/query-state";
+import { useAdminLogout } from "../hooks/useAuth";
 
 const STATUSES: RequestStatus[] = ["New", "Contacted", "Closed"];
 const empty: PropertyFormInput = {
@@ -80,6 +81,7 @@ export default function Admin() {
   const archive = useArchiveProperty();
   const upd = useUpdateRequestStatus();
   const create = useCreateProperty();
+  const logout = useAdminLogout();
   const P = props.data ?? [],
     R = reqs.data ?? [];
   const visibleProperties = P.filter((p) =>
@@ -125,22 +127,28 @@ export default function Admin() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="page-enter mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-medium">Dashboard</h1>
           <p className="mt-1 text-sm text-neutral-500">Manage listings and incoming property requests.</p>
         </div>
-        <button className="btn" onClick={() => setTab("new")}>
-          <Plus size={16} />
-          Add listing
-        </button>
+
+        <div className="flex gap-2">
+          <button className="flex gap-2 items-center bg-stone-900 hover:bg-stone-700 h-10 text-stone-100 rounded-2xl px-4 text-sm" onClick={() => setTab("new")}>
+            <Plus size={16} />
+            Add listing
+          </button>
+          <button className="flex gap-2 items-center  hover:bg-stone-100 h-10 text-stone-900 rounded-2xl px-4 text-sm" onClick={() => logout.mutate()} disabled={logout.isPending}>
+            {logout.isPending ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
       </div>
 
       {props.isError && <div className="mt-5"><ErrorState title="Listings couldn’t load" description="Check the server connection and try again." onRetry={() => void props.refetch()} /></div>}
       {reqs.isError && <div className="mt-5"><ErrorState title="Requests couldn’t load" description="Check the server connection and try again." onRetry={() => void reqs.refetch()} /></div>}
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-reveal className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map(([l, v]) => (
           <div key={l} className="rounded-2xl border border-neutral-200 p-5">
             <p className="text-sm text-neutral-500">{l}</p>
@@ -149,7 +157,7 @@ export default function Admin() {
         ))}
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+      <div data-reveal className="mt-3 grid gap-3 lg:grid-cols-2">
         <div className="rounded-2xl border border-neutral-200 p-5">
           <h2 className="mb-4 font-medium">Listings by region</h2>
           {props.isLoading ? <div className="h-32 animate-pulse rounded-lg bg-neutral-100" /> : props.isError ? <p className="text-sm text-neutral-500">Listing data is unavailable.</p> : P.length === 0 ? <p className="text-sm text-neutral-500">No listings to chart yet.</p> : <Bars
@@ -192,7 +200,7 @@ export default function Admin() {
       {tab === "pipeline" && (
         <>
           <div className="mt-4 flex justify-end">
-            <button className="btn-o" onClick={exportCsv}>
+            <button className="flex gap-2 items-center  hover:bg-stone-100 h-10 text-stone-900 rounded-2xl px-4 text-sm" onClick={exportCsv}>
               <Download size={16} />
               Export CSV
             </button>
@@ -230,7 +238,7 @@ export default function Admin() {
                         {STATUSES.filter((x) => x !== s).map((x) => (
                           <button
                             key={x}
-                            className="btn-o px-2.5! py-1.5! text-xs!"
+                            className="flex gap-2 items-center  hover:bg-stone-100 h-10 border border-neutral-200 text-stone-900 rounded-2xl px-4 text-sm"
                             onClick={() => upd.mutate({ id: r.id, status: x })}
                           >
                             Move to {x}
@@ -324,24 +332,24 @@ export default function Admin() {
           {create.isError && <div className="sm:col-span-2"><ErrorState title="Listing could not be saved" description="Check the details and server connection, then try again." /></div>}
           <Field<PropertyFormInput> name="title" title="Property title" placeholder="Title" register={register} errors={errors} required className="sm:col-span-2" />
           <label className="block text-sm">Region
-          <select className="inp mt-1" {...register("region")}>
-            {REGIONS.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select></label>
+            <select className={`${select} mt-1`} {...register("region")}>
+              {REGIONS.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select></label>
           <label className="block text-sm">Property type
-          <select className="inp mt-1" {...register("type")}>
-            {["House", "Apartment", "Townhouse", "Land", "Commercial"].map(
-              (t) => (
-                <option key={t}>{t}</option>
-              ),
-            )}
-          </select></label>
+            <select className={`${select} mt-1`} {...register("type")}>
+              {["House", "Apartment", "Townhouse", "Land", "Commercial"].map(
+                (t) => (
+                  <option key={t}>{t}</option>
+                ),
+              )}
+            </select></label>
           <label className="block text-sm">Listing
-          <select className="inp mt-1" {...register("listing")}>
-            <option>Sale</option>
-            <option>Rent</option>
-          </select></label>
+            <select className={`${select} mt-1`} {...register("listing")}>
+              <option>Sale</option>
+              <option>Rent</option>
+            </select></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" {...register("verified")} />
             Title verified at Lands Commission
           </label>
@@ -351,10 +359,10 @@ export default function Admin() {
           ))}
           <Field<PropertyFormInput> name="gps" title="Ghana Post GPS" placeholder="GA-123-4567" register={register} errors={errors} />
           <Field<PropertyFormInput> name="imageUrl" title="Image URL" type="url" placeholder="https://…" register={register} errors={errors} required />
-          <Field<PropertyFormInput> name="description" title="Description" multiline register={register} errors={errors} className="sm:col-span-2" placeholder="Describe the property" />
+          <Field<PropertyFormInput> name="description" title="Description" multiline register={register} errors={errors} className={`${textarea} sm:col-span-2`} placeholder="Describe the property" />
           <Field<PropertyFormInput> name="featuresText" title="Features" helperText="Separate features with commas." register={register} errors={errors} className="sm:col-span-2" placeholder="Fenced, Generator, Parking" />
           <label className="block text-sm">Listing status
-            <select className="inp mt-1" {...register("status")}><option>Published</option><option>Draft</option></select>
+            <select className={`${select} mt-1`} {...register("status")}><option>Published</option><option>Draft</option></select>
           </label>
           <div className="sm:col-span-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -366,7 +374,7 @@ export default function Admin() {
               />
             )}
           </div>
-          <button className="btn sm:col-span-2" disabled={create.isPending}>
+          <button className="h-16 bg-stone-900 hover:bg-stone-700 rounded-2xl text-stone-100  flex items-center justify-center sm:col-span-2" disabled={create.isPending}>
             <Plus size={16} />
             {create.isPending ? "Saving…" : "Save listing"}
           </button>

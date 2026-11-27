@@ -7,7 +7,7 @@ type RequestListResponse = ApiResponse<PropertyRequest[]> & {
 };
 export type CreateRequestInput = Pick<PropertyRequest, "propertyId" | "name" | "phone" | "type" | "message">;
 
-const requestPath = "/api/requests";
+const requestPath = "/requests";
 
 export async function listRequests(): Promise<PropertyRequest[]> {
   const response = await api.get<RequestListResponse>(requestPath, { params: { page: 1, limit: 50 } });

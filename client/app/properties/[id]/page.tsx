@@ -38,7 +38,7 @@ export default function Detail() {
         <Navbar />
       </>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="page-enter mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={p.images?.[0] ?? ""}
@@ -46,7 +46,7 @@ export default function Detail() {
           className="h-72 w-full rounded-lg object-cover sm:h-[28rem]"
         />
         <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_580px]">
-          <div>
+        <div data-reveal>
             <p className="flex items-center gap-1 text-sm text-neutral-500">
               <MapPin size={14} />
               {p.location}. Ghana Post GPS: {p.gps}
@@ -119,7 +119,7 @@ export default function Detail() {
               </div>
             )}
           </div>
-          <aside className="h-fit rounded-lg border-neutral-200 p-5 lg:sticky lg:top-24">
+          <aside data-reveal className="h-fit rounded-lg border-neutral-200 p-5 lg:sticky lg:top-24">
             {create.isSuccess ? (
               <p className="py-8 text-center">
                 Request sent. An agent will call you on {form.phone}.
@@ -149,7 +149,8 @@ export default function Detail() {
                   <input
                     required
                     className={input}
-                    placeholder="Phone, e.g. 0244 123 456"
+                    maxLength={10}
+                    placeholder="Phone, e.g. 0244123456"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   />

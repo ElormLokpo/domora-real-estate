@@ -17,7 +17,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="pointer-events-none fixed top-0 right-0 left-0 z-30 w-full px-3 pt-3 sm:px-6">
+    <header className="navbar-enter pointer-events-none fixed top-0 right-0 left-0 z-30 w-full px-3 pt-3 sm:px-6">
       <div className="pointer-events-auto mx-auto flex h-14 w-full max-w-[680px] items-center justify-between rounded-full bg-neutral-950 p-1.5 text-white shadow-lg">
         <Link
           href="/"
@@ -39,6 +39,7 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
+          <Link href="/admin/login" className="transition-opacity hover:opacity-75">Admin</Link>
         </nav>
 
 
@@ -85,6 +86,13 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
+          <Link
+            href="/admin/login"
+            onClick={() => setOpen(false)}
+            className="rounded-xl px-3 py-2 transition-colors hover:bg-neutral-900"
+          >
+            Admin sign in
+          </Link>
           <a
             href="properties"
             onClick={() => setOpen(false)}
