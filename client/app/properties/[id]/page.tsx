@@ -9,6 +9,7 @@ import type { RequestType } from "../../lib/types";
 import { EmptyState, ErrorState } from "../../components/query-state";
 import { input, select, textarea } from "../../constants";
 import Navbar from "../../components/navbar";
+import { PropertyGallery } from "../../components/property-gallery";
 
 export default function Detail() {
   const { id } = useParams<{ id: string }>();
@@ -39,12 +40,7 @@ export default function Detail() {
       </>
 
       <div className="page-enter mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={p.images?.[0] ?? ""}
-          alt={p.title}
-          className="h-72 w-full rounded-lg object-cover sm:h-[28rem]"
-        />
+        <PropertyGallery images={p.images} videos={p.videos} title={p.title} />
         <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_580px]">
         <div data-reveal>
             <p className="flex items-center gap-1 text-sm text-neutral-500">

@@ -16,6 +16,9 @@ import { propertySchema, type PropertyFormInput, type PropertyFormValues } from 
 import { useAdminStore } from "../lib/admin-store";
 import { EmptyState, ErrorState } from "../components/query-state";
 import { useAdminLogout } from "../hooks/useAuth";
+import { MediaLibrary } from "./media-library";
+import { ListingMediaUpload } from "./listing-media-upload";
+import { useState } from "react";
 
 const STATUSES: RequestStatus[] = ["New", "Contacted", "Closed"];
 const empty: PropertyFormInput = {
@@ -29,7 +32,8 @@ const empty: PropertyFormInput = {
   baths: 0,
   area: 0,
   gps: "",
-  imageUrl: "",
+  images: [],
+  videos: [],
   description: "",
   featuresText: "",
   status: "Published",
@@ -72,10 +76,11 @@ export default function Admin() {
   const setTab = useAdminStore((state) => state.setTab);
   const q = useAdminStore((state) => state.search);
   const setQ = useAdminStore((state) => state.setSearch);
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<PropertyFormInput, unknown, PropertyFormValues>({
+  const { register, handleSubmit, reset, getValues, setValue, formState: { errors } } = useForm<PropertyFormInput, unknown, PropertyFormValues>({
     resolver: zodResolver(propertySchema), defaultValues: empty,
   });
-  const imageUrl = watch("imageUrl");
+  const [mediaPending, setMediaPending] = useState(false);
+  const [mediaVersion, setMediaVersion] = useState(0);
   const props = useAdminProperties();
   const reqs = useRequests();
   const archive = useArchiveProperty();
@@ -179,12 +184,13 @@ export default function Admin() {
         </div>
       </div>
 
-      <div className="mt-8 flex gap-1 border-b border-neutral-200 text-sm">
+      <div className="mt-8 flex flex-wrap gap-1 border-b border-neutral-200 text-sm">
         {(
           [
             ["pipeline", "Request pipeline"],
             ["listings", "Listings"],
             ["new", "Add listing"],
+            ["media", "Media"],
           ] as const
         ).map(([t, l]) => (
           <button
@@ -196,6 +202,8 @@ export default function Admin() {
           </button>
         ))}
       </div>
+
+      {tab === "media" && <MediaLibrary />}
 
       {tab === "pipeline" && (
         <>
@@ -316,18 +324,17 @@ export default function Admin() {
         </div>
       )}
 
-      {tab === "new" && (
         <form
-          className="mt-6 grid max-w-3xl gap-3 sm:grid-cols-2"
+          className={`mt-6 max-w-3xl gap-3 sm:grid-cols-2 ${tab === "new" ? "grid" : "hidden"}`}
           onSubmit={handleSubmit((values) => create.mutate({
             title: values.title, location: values.location, region: values.region,
             type: values.type, listing: values.listing, price: values.price,
             beds: values.beds, baths: values.baths, area: values.area, gps: values.gps || null,
-            verified: values.verified, featured: values.featured, images: [values.imageUrl],
+            verified: values.verified, featured: values.featured, images: values.images, videos: values.videos,
             description: values.description,
             features: values.featuresText.split(",").map((feature) => feature.trim()).filter(Boolean),
             status: values.status,
-          }, { onSuccess: () => { reset(empty); setTab("listings"); } }))}
+          }, { onSuccess: () => { reset(empty); setMediaVersion((version) => version + 1); setTab("listings"); } }))}
         >
           {create.isError && <div className="sm:col-span-2"><ErrorState title="Listing could not be saved" description="Check the details and server connection, then try again." /></div>}
           <Field<PropertyFormInput> name="title" title="Property title" placeholder="Title" register={register} errors={errors} required className="sm:col-span-2" />
@@ -358,28 +365,29 @@ export default function Admin() {
             <Field<PropertyFormInput> key={k} name={k} title={ph} type={t} register={register} errors={errors} required={k === "price" || k === "area" || k === "location"} />
           ))}
           <Field<PropertyFormInput> name="gps" title="Ghana Post GPS" placeholder="GA-123-4567" register={register} errors={errors} />
-          <Field<PropertyFormInput> name="imageUrl" title="Image URL" type="url" placeholder="https://…" register={register} errors={errors} required />
+          <ListingMediaUpload
+            key={mediaVersion}
+            onPendingChange={setMediaPending}
+            error={errors.images?.message}
+            onUploaded={(type, url) => {
+              const field = type === "image" ? "images" : "videos";
+              setValue(field, [...getValues(field), url], { shouldValidate: true, shouldDirty: true });
+            }}
+            onRemove={(type, url) => {
+              const field = type === "image" ? "images" : "videos";
+              setValue(field, getValues(field).filter((value) => value !== url), { shouldValidate: true, shouldDirty: true });
+            }}
+          />
           <Field<PropertyFormInput> name="description" title="Description" multiline register={register} errors={errors} className={`${textarea} sm:col-span-2`} placeholder="Describe the property" />
           <Field<PropertyFormInput> name="featuresText" title="Features" helperText="Separate features with commas." register={register} errors={errors} className="sm:col-span-2" placeholder="Fenced, Generator, Parking" />
           <label className="block text-sm">Listing status
             <select className={`${select} mt-1`} {...register("status")}><option>Published</option><option>Draft</option></select>
           </label>
-          <div className="sm:col-span-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {imageUrl && (
-              <img
-                src={imageUrl}
-                alt="Preview"
-                className="mt-3 h-40 rounded-xl object-cover"
-              />
-            )}
-          </div>
-          <button className="h-16 bg-stone-900 hover:bg-stone-700 rounded-2xl text-stone-100  flex items-center justify-center sm:col-span-2" disabled={create.isPending}>
+          <button className="h-16 bg-stone-900 hover:bg-stone-700 rounded-2xl text-stone-100  flex items-center justify-center sm:col-span-2 disabled:opacity-50" disabled={create.isPending || mediaPending}>
             <Plus size={16} />
             {create.isPending ? "Saving…" : "Save listing"}
           </button>
         </form>
-      )}
     </div>
   );
 }

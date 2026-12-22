@@ -40,6 +40,7 @@ export const createPropertySchema = z.object({
   verified: z.boolean().default(false),
   featured: z.boolean().default(false),
   images: z.array(z.string().url()).default([]),
+  videos: z.array(z.string().url()).default([]),
   description: z.string().min(10),
   features: z.array(z.string()).default([]),
   status: z.enum(["Draft", "Published", "Archived"]).default("Published"),

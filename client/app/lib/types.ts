@@ -15,6 +15,7 @@ export type Property = {
   verified: boolean;
   featured: boolean;
   images: string[];
+  videos?: string[];
   description: string;
   features: string[];
   status: "Draft" | "Published" | "Archived";

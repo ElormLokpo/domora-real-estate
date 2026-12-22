@@ -76,6 +76,7 @@ export const properties = pgTable(
     featured: boolean("featured").notNull().default(false),
 
     images: text("images").array().notNull().default([]),
+    videos: text("videos").array().notNull().default([]),
 
     description: text("description").notNull(),
 

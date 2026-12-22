@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { authRoutes } from "./modules/auth/auth.routes";
 import propertiesRouter from "./modules/properties/properties.routes";
 import requestsRouter from "./modules/requests/requests.routes";
+import mediaRouter from "./modules/media/media.routes";
 
 
 export const createApp = () => {
@@ -42,6 +43,7 @@ export const createApp = () => {
   app.route("auth", authRoutes)
   app.route("properties", propertiesRouter);
   app.route("requests", requestsRouter);
+  app.route("media", mediaRouter);
 
   return app;
 };
