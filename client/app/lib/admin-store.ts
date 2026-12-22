@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type AdminTab = "pipeline" | "listings" | "new";
+export type AdminTab = "pipeline" | "listings" | "new" | "media";
 type AdminState = { tab: AdminTab; search: string; setTab: (tab: AdminTab) => void; setSearch: (search: string) => void };
 
 export const useAdminStore = create<AdminState>((set) => ({

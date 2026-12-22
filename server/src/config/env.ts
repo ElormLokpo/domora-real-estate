@@ -14,6 +14,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(1, { message: "JWT secret is required" }),
   FRONTEND_URL_LOCAL: z.string(),
   FRONTEND_URL_PROD: z.string(),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  CLOUDINARY_FOLDER: z.string().default("domora-homes"),
   
 });
 
